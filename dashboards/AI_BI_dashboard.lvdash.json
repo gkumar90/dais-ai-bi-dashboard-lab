@@ -1,0 +1,300 @@
+{
+  "datasets": [
+    {
+      "name": "1e104a48",
+      "displayName": "total_sales_ds",
+      "queryLines": [
+        "SELECT\n",
+        "SUM(sales) AS total_sales\n",
+        "FROM demo_dais.sales_data;"
+      ],
+      "catalog": "gulshan_dbx_hybrid",
+      "schema": "demo_dais"
+    },
+    {
+      "name": "32e75959",
+      "displayName": "region_sales_ds",
+      "queryLines": [
+        "SELECT\n",
+        "    region,\n",
+        "    SUM(sales) AS total_sales\n",
+        "FROM demo_dais.sales_data\n",
+        "GROUP BY region;"
+      ]
+    },
+    {
+      "name": "3953c407",
+      "displayName": "category_sales_ds",
+      "queryLines": [
+        "SELECT\n",
+        "    category,\n",
+        "    SUM(sales) AS total_sales\n",
+        "FROM demo_dais.sales_data\n",
+        "GROUP BY category;"
+      ]
+    },
+    {
+      "name": "1cb48e33",
+      "displayName": "running_sales_ds",
+      "queryLines": [
+        "SELECT\n",
+        "    order_date,\n",
+        "    region,\n",
+        "    sales,\n",
+        "    SUM(sales) OVER (\n",
+        "        PARTITION BY region\n",
+        "        ORDER BY order_date\n",
+        "    ) AS running_sales\n",
+        "FROM demo_dais.sales_data;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "d04545b1",
+      "displayName": "Total_sales_metric",
+      "layout": [
+        {
+          "widget": {
+            "name": "to",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1e104a48",
+                  "fields": [
+                    {
+                      "name": "sum(total_sales)",
+                      "expression": "SUM(`total_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Total Sales"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_sales)"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "2ce84e50",
+      "displayName": "Region_sales_metric",
+      "layout": [
+        {
+          "widget": {
+            "name": "sales-by-region",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "32e75959",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "sum(total_sales)",
+                      "expression": "SUM(`total_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Sales by Region"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 6,
+            "height": 9
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "fc2e8285",
+      "displayName": "Category_sales_metric",
+      "layout": [
+        {
+          "widget": {
+            "name": "sales-by-category",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "3953c407",
+                  "fields": [
+                    {
+                      "name": "sum(total_sales)",
+                      "expression": "SUM(`total_sales`)"
+                    },
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Sales by Category"
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(total_sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "category",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "a1d7368b",
+      "displayName": "Running_sales_metric",
+      "layout": [
+        {
+          "widget": {
+            "name": "running-sales-trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1cb48e33",
+                  "fields": [
+                    {
+                      "name": "region",
+                      "expression": "`region`"
+                    },
+                    {
+                      "name": "monthly(order_date)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `order_date`)"
+                    },
+                    {
+                      "name": "sum(running_sales)",
+                      "expression": "SUM(`running_sales`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Running Sales Trend"
+              },
+              "mark": {
+                "size": 3
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(order_date)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(running_sales)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "region",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 10,
+            "height": 11
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

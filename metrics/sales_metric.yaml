@@ -1,0 +1,14 @@
+version: 0.1
+
+source: gulshan_dbx_hybrid.demo_dais.sales_data
+
+dimensions:
+  - name: region
+    expr: region
+
+  - name: category
+    expr: category
+
+measures:
+  - name: total_sales
+    expr: SUM(sales)
